@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Motivation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+      color: #fff;
+      position: relative;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(2px);
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,0.08);
+      padding: 25px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 15px; }
+    .quote {
+      font-size: 1.2rem;
+      font-style: italic;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      background: linear-gradient(135deg, #ff8c42, #ff2e63);
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .favorites {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.15);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: left;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+    .favorites strong { display: block; margin-bottom: 5px; color: #ffd369; }
+    /* External Controls */
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+    .reset-btn {
+      background: #ff4d4d;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .reset-btn:hover { background: #cc0000; }
+    .lang-btn {
+      background: #2e86de;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .lang-btn:hover { background: #1b4f72; }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  
+  <div class="container">
+    <h1>🌟 Daily Motivation</h1>
+    <p class="quote">Click below to get inspired!</p>
+    <button id="newQuote">✨ New Quote</button>
+    <button id="saveFav">❤️ Save Favorite</button>
+    <div class="favorites"></div>
+  </div>
+
+  <!-- External Controls -->
+  <div class="controls">
+    <button class="lang-btn" id="toggleLang">🌐 Hinglish</button>
+    <button class="reset-btn" id="resetAll">♻ Reset All</button>
+  </div>
+
+  <script>
+    const quotesEng = [
+      "Believe in yourself and all that you are.",
+      "Your only limit is your mind.",
+      "Push yourself, because no one else is going to do it for you.",
+      "Great things never come from comfort zones.",
+      "Dream it. Wish it. Do it.",
+      "Do something today that your future self will thank you for.",
+      "Don't stop when you're tired. Stop when you're done."
+    ];
+
+    const quotesHin = [
+      "Khud par bharosa rakho, tum sab kuch kar sakte ho.",
+      "Tumhari sirf ek limit hai – tumhara khud ka dimaag.",
+      "Khud ko push karo, kyunki koi aur tumhare liye nahi karega.",
+      "Badi cheezein kabhi comfort zone se nahi aati.",
+      "Sapna dekho. Chaho. Aur kar dikhाओ.",
+      "Aaj kuch aisa karo jo tumhara future tumhe thank you kahe.",
+      "Thakne par mat rukो, khatam hone par rukो."
+    ];
+
+    let currentLang = "eng"; // Default English
+    const quoteEl = document.querySelector('.quote');
+    const favDiv = document.querySelector('.favorites');
+
+    document.getElementById('newQuote').addEventListener('click', () => {
+      let quotes = currentLang === "eng" ? quotesEng : quotesHin;
+      let randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      quoteEl.textContent = randomQuote;
+    });
+
+    document.getElementById('saveFav').addEventListener('click', () => {
+      let currentQuote = quoteEl.textContent;
+      if (currentQuote && currentQuote !== "Click below to get inspired!") {
+        let favs = JSON.parse(localStorage.getItem('favorites')) || [];
+        if (!favs.includes(currentQuote)) {
+          favs.push(currentQuote);
+          localStorage.setItem('favorites', JSON.stringify(favs));
+          showFavorites();
+        }
+      }
+    });
+
+    document.getElementById('toggleLang').addEventListener('click', () => {
+      currentLang = currentLang === "eng" ? "hin" : "eng";
+      document.getElementById('toggleLang').textContent = currentLang === "eng" ? "🌐 Hinglish" : "🌐 English";
+    });
+
+    document.getElementById('resetAll').addEventListener('click', () => {
+      localStorage.removeItem('favorites');
+      quoteEl.textContent = "Click below to get inspired!";
+      showFavorites();
+    });
+
+    function showFavorites() {
+      let favs = JSON.parse(localStorage.getItem('favorites')) || [];
+      favDiv.innerHTML = favs.length > 0
+        ? "<strong>⭐ Favorites:</strong>" + favs.map(q => `<div>• ${q}</div>`).join("")
+        : "";
+    }
+
+    showFavorites();
+  </script>
+</body>
+</html>
